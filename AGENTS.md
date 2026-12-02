@@ -86,7 +86,6 @@ CI 실행 조건은 [CI 설정](.github/workflows/ci.yml)에서 확인합니다.
 | ------------------- | ---------------------------------------------------- |
 | `agents-authoring`  | 저장소 지침 작성·정비, 적용 범위·명령·정책 일치 확인 |
 | `skill-authoring`   | 스킬 선택 조건·작업 경계·본문과 참고 문서 구성       |
-| `skill-improvement` | 스킬·에이전트 지침의 동일 조건 평가·변경 효과 판정   |
 | `find-skills`       | 외부 에이전트 스킬 탐색·설치 (`npx skills` 관리)     |
 | `project-structure` | 업무 규칙·상태의 소유자, 도메인 경계·의존 방향       |
 | `typescript`        | TS API·타입·모듈·수명·패키지 구성·TSDoc 문법         |
