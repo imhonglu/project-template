@@ -1,4 +1,4 @@
-// 숨김 파일과 로컬 스킬 원본을 포함해 철자를 검사합니다.
+// 숨김 파일을 포함해 철자를 검사합니다.
 //
 // 참고: https://cspell.org/docs/Configuration/properties
 {
@@ -8,12 +8,12 @@
   "useGitignore": true,
   "enableGlobDot": true,
 
-  // Git 메타데이터·잠금 파일·외부 스킬·Claude Code용 심볼릭 링크 경로를 검사 대상에서 제외합니다.
+  // Git 메타데이터·잠금 파일·에이전트 스킬 디렉터리를 검사 대상에서 제외합니다.
   "ignorePaths": [
     ".git",
     "pnpm-lock.yaml",
     "skills-lock.json",
-    ".agents/skills/find-skills/**",
+    ".agents/skills/**",
     ".claude/skills/**",
   ],
 

@@ -5,6 +5,6 @@
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "sortImports": true,
 
-  // 외부 스킬·잠금 파일과 Claude Code용 심볼릭 링크 경로는 도구로 관리하므로 포맷 대상에서 제외합니다.
-  "ignorePatterns": [".agents/skills/find-skills/**", ".claude/skills/**", "skills-lock.json"],
+  // 에이전트 스킬 디렉터리와 잠금 파일은 포맷 대상에서 제외합니다.
+  "ignorePatterns": [".agents/skills/**", ".claude/skills/**", "skills-lock.json"],
 }

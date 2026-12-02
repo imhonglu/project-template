@@ -152,8 +152,6 @@ npx skills add "<owner/repo>" -a codex -a claude-code
 npx skills experimental_install -a codex -a claude-code
 ```
 
-외부 스킬을 추가하면 `skills-lock.json` 해시가 유지되도록 해당 `.agents/skills/<이름>/**` 경로를 포맷·린트·철자 설정의 제외 목록에 함께 등록합니다.
-
 ## 검증
 
 ### Git 훅

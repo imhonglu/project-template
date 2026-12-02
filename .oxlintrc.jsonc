@@ -29,6 +29,6 @@
     "typescript/no-deprecated": "error",
   },
 
-  // 로컬 스킬 지원 코드는 .agents/skills/ 정본에서 검사하고, 외부 스킬과 심볼릭 링크 경로는 제외합니다.
-  "ignorePatterns": [".agents/skills/find-skills/**", ".claude/skills/**"],
+  // 에이전트 스킬 디렉터리(외부 스킬·심볼릭 링크 포함)는 린트 대상에서 제외합니다.
+  "ignorePatterns": [".agents/skills/**", ".claude/skills/**"],
 }
