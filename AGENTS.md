@@ -14,7 +14,7 @@
 
 | 명령                             | 용도                             |
 | -------------------------------- | -------------------------------- |
-| `mise run setup`                 | 의존성 설치                      |
+| `pnpm install --frozen-lockfile` | 잠금 파일 기준 의존성 설치       |
 | `mise run update`                | 개발 도구·의존성·외부 스킬 갱신  |
 | `pnpm fix`                       | 린트 자동 수정·포맷              |
 | `pnpm check`                     | 전체 검사                        |
@@ -107,7 +107,7 @@ CI 실행 조건은 [CI 설정](.github/workflows/ci.yml)에서 확인합니다.
 
 ```sh
 mise run update
-mise run setup
+pnpm install --frozen-lockfile
 ```
 
 #### 도구 버전 직접 변경
@@ -117,7 +117,7 @@ mise run setup
 ```sh
 mise lock --platform macos-arm64,linux-x64
 mise install --locked
-mise run setup
+pnpm install --frozen-lockfile
 ```
 
 지원 플랫폼을 추가하면 위 명령의 `--platform` 값과 `mise.toml`의 `tasks.update`에 있는 플랫폼 목록을 함께 수정합니다.

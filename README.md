@@ -10,7 +10,7 @@ pnpm·TypeScript 모노레포 템플릿입니다. 공통 개발 도구와 검사
 ```sh
 mise trust
 mise install --locked
-mise run setup
+pnpm install --frozen-lockfile
 pnpm check
 ```
 
@@ -20,5 +20,5 @@ pnpm check
 ## 안내
 
 - [AGENTS.md](AGENTS.md): 작업 명령·규칙, 저장소 구조, 갱신·검증 절차
-- [mise.toml](mise.toml): 개발 도구 버전과 설치·갱신 명령 정의
+- [mise.toml](mise.toml): 개발 도구 버전과 갱신 명령 정의
 - [CI 설정](.github/workflows/ci.yml): 자동 설치·검사 절차

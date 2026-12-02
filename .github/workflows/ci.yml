@@ -31,5 +31,5 @@ jobs:
         # 참고: https://mise.jdx.dev/dev-tools/mise-lock.html#strict-lockfile-mode
         env:
           MISE_LOCKED: "1"
-      - run: mise run setup
+      - run: pnpm install --frozen-lockfile
       - run: pnpm check
