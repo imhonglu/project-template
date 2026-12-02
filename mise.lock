@@ -2,23 +2,6 @@
 
 lockfile_version = 4
 
-[[tools.apm]]
-version = "0.38.1"
-backend = "github:microsoft/apm"
-specifiers = ["0.38.1"]
-
-[tools.apm."platforms.linux-x64"]
-checksum = "sha256:d4e5c6aa121e89e6b0a36734da73c6d90bad561d129a0bf4f023d6f5c72cb55f"
-checksum_source = "mise-versions"
-url = "https://github.com/microsoft/apm/releases/download/v0.38.1/apm-linux-x86_64.tar.gz"
-url_api = "https://api.github.com/repos/microsoft/apm/releases/assets/782265393"
-
-[tools.apm."platforms.macos-arm64"]
-checksum = "sha256:8497ce4e2237c099db21e0fcfac1d175e9e80146ce66df63a5bff4990a5eee2a"
-checksum_source = "mise-versions"
-url = "https://github.com/microsoft/apm/releases/download/v0.38.1/apm-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/microsoft/apm/releases/assets/782265390"
-
 [[tools.node]]
 version = "26.13.1"
 backend = "core:node"

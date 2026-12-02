@@ -35,9 +35,3 @@ coverage/
 #
 # 참고: https://code.claude.com/docs/en/settings#settings-files
 .claude/settings.local.json
-
-# 다시 설치할 수 있는 APM 의존성 캐시를 제외합니다.
-# 저장소를 복제한 직후에도 스킬을 사용할 수 있도록 원본·설정·잠금 파일·생성물은 추적합니다.
-#
-# 참고: https://microsoft.github.io/apm/consumer/install-packages/#what-to-commit
-apm_modules/
