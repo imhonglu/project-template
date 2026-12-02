@@ -14,7 +14,7 @@
 
 | 명령                             | 용도                             |
 | -------------------------------- | -------------------------------- |
-| `mise run setup`                 | 의존성·스킬 설치                 |
+| `mise run setup`                 | 의존성 설치                      |
 | `mise run update`                | 개발 도구·의존성·외부 스킬 갱신  |
 | `pnpm fix`                       | 린트 자동 수정·포맷              |
 | `pnpm check`                     | 전체 검사                        |
@@ -33,17 +33,17 @@ CI 실행 조건은 [CI 설정](.github/workflows/ci.yml)에서 확인합니다.
 
 ## 저장소 구조
 
-| 경로                                 | 역할                              |
-| ------------------------------------ | --------------------------------- |
-| `apps/*`                             | 앱 패키지                         |
-| `libs/*`                             | 공유 라이브러리 패키지            |
-| `tools/*`                            | 개발 도구 패키지                  |
-| `.github/`                           | GitHub Actions·풀 리퀘스트 템플릿 |
-| `.husky/`                            | Git 훅 원본 (`_/`는 생성물)       |
-| `.vscode/`                           | VS Code 작업 영역 설정·권장 확장  |
-| `.apm/skills/`                       | 로컬 스킬 원본                    |
-| `.agents/skills/`, `.claude/skills/` | 스킬 배포본                       |
-| 루트 설정 파일                       | 도구·워크스페이스·공통 검사 설정  |
+| 경로              | 역할                              |
+| ----------------- | --------------------------------- |
+| `apps/*`          | 앱 패키지                         |
+| `libs/*`          | 공유 라이브러리 패키지            |
+| `tools/*`         | 개발 도구 패키지                  |
+| `.github/`        | GitHub Actions·풀 리퀘스트 템플릿 |
+| `.husky/`         | Git 훅 원본 (`_/`는 생성물)       |
+| `.vscode/`        | VS Code 작업 영역 설정·권장 확장  |
+| `.agents/skills/` | 에이전트 스킬 정본                |
+| `.claude/skills/` | Claude Code용 스킬 심볼릭 링크    |
+| 루트 설정 파일    | 도구·워크스페이스·공통 검사 설정  |
 
 패키지 검색 범위는 [pnpm-workspace.yaml](pnpm-workspace.yaml)을 따릅니다.
 패키지 경로를 바꾸면 [Vitest 설정](vitest.config.ts)의 `projects`와 위 표도 함께 수정합니다.
@@ -82,18 +82,19 @@ CI 실행 조건은 [CI 설정](.github/workflows/ci.yml)에서 확인합니다.
 
 ### 스킬별 작업
 
-| 스킬                | 소유할 결정·결과                                     |
-| ------------------- | ---------------------------------------------------- |
-| `agents-authoring`  | 저장소 지침 작성·정비, 적용 범위·명령·정책 일치 확인 |
-| `skill-authoring`   | 스킬 선택 조건·작업 경계·본문과 참고 문서 구성       |
-| `skill-improvement` | 스킬·에이전트 지침의 동일 조건 평가·변경 효과 판정   |
-| `apm`               | 스킬·도구 탐색·비교, APM 선언·설치·배포와 연결 확인  |
-| `project-structure` | 업무 규칙·상태의 소유자, 도메인 경계·의존 방향       |
-| `typescript`        | TS API·타입·모듈·수명·패키지 구성·TSDoc 문법         |
-| `testing`           | 검증 시나리오·단언·격리·모킹·테스트 실행             |
-| `documentation`     | 독자·근거·정보 배치·Markdown·API에 설명할 계약       |
-| `simple-korean`     | 의미와 형식을 보존한 한국어 표현·용어                |
-| `git-commit`        | 커밋 단위·메시지·스테이징·커밋과 요청된 푸시         |
+| 스킬                | 소유할 결정·결과                                          |
+| ------------------- | --------------------------------------------------------- |
+| `agents-authoring`  | 저장소 지침 작성·정비, 적용 범위·명령·정책 일치 확인      |
+| `skill-authoring`   | 스킬 선택 조건·작업 경계·본문과 참고 문서 구성            |
+| `skill-improvement` | 스킬·에이전트 지침의 동일 조건 평가·변경 효과 판정        |
+| `find-skills`       | 외부 에이전트 스킬 탐색·설치 (`npx skills` 관리)          |
+| `mcp`               | MCP 서버 탐색·비교, `.mcp.json`·`.codex/config.toml` 연결 |
+| `project-structure` | 업무 규칙·상태의 소유자, 도메인 경계·의존 방향            |
+| `typescript`        | TS API·타입·모듈·수명·패키지 구성·TSDoc 문법              |
+| `testing`           | 검증 시나리오·단언·격리·모킹·테스트 실행                  |
+| `documentation`     | 독자·근거·정보 배치·Markdown·API에 설명할 계약            |
+| `simple-korean`     | 의미와 형식을 보존한 한국어 표현·용어                     |
+| `git-commit`        | 커밋 단위·메시지·스테이징·커밋과 요청된 푸시              |
 
 설계 내용을 결정하는 작업과 그 결정을 문서로 전달하는 작업을 구분합니다.
 
@@ -103,7 +104,7 @@ CI 실행 조건은 [CI 설정](.github/workflows/ci.yml)에서 확인합니다.
 
 #### 일괄 갱신
 
-전체 갱신 시 아래 명령을 순서대로 실행합니다. 개발 도구·워크스페이스 의존성은 메이저 버전까지, 외부 스킬은 선언된 ref 범위에서 갱신합니다.
+전체 갱신 시 아래 명령을 순서대로 실행합니다. 개발 도구·워크스페이스 의존성은 메이저 버전까지, `skills-lock.json`의 외부 스킬은 최신 버전으로 갱신합니다.
 
 ```sh
 mise run update
@@ -135,15 +136,24 @@ mise run setup
 pnpm install
 ```
 
-### 로컬 스킬 변경
+### 스킬 변경
 
-`.apm/skills/`의 원본을 수정하고 아래 명령으로 `.agents/skills/`·`.claude/skills/`와 `apm.lock.yaml`을 재생성합니다. 배포본에만 있는 사용자 변경은 먼저 원본과 대조해 보존합니다.
+로컬 스킬 정본은 `.agents/skills/<이름>/`에서 수정합니다. Claude Code가 인식하도록 `.claude/skills/<이름>`이 `../../.agents/skills/<이름>`을 가리키는 상대 심볼릭 링크를 유지합니다.
 
 ```sh
-mise exec -- apm install --no-frozen
+ln -s "../../.agents/skills/<이름>" ".claude/skills/<이름>"
 ```
 
-이름 변경·삭제 후에는 옛 배포 경로가 남지 않았는지도 확인합니다.
+이름 변경·삭제 후에는 `.claude/skills/`에 깨진 링크가 남지 않았는지 확인합니다.
+
+외부 스킬 추가·갱신·제거와 `skills-lock.json` 관리는 `npx skills`를 사용합니다.
+
+```sh
+npx skills add "<owner/repo>" -a codex -a claude-code
+npx skills experimental_install -a codex -a claude-code
+```
+
+외부 스킬을 추가하면 `skills-lock.json` 해시가 유지되도록 해당 `.agents/skills/<이름>/**` 경로를 포맷·린트·철자 설정의 제외 목록에 함께 등록합니다.
 
 ## 검증
 

@@ -5,6 +5,6 @@
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "sortImports": true,
 
-  // APM 잠금 파일과 스킬 생성물은 해당 도구로 재생성하므로 포맷 대상에서 제외합니다.
-  "ignorePatterns": [".agents/skills/**", ".claude/skills/**", "apm.lock.yaml"],
+  // 외부 스킬·잠금 파일과 Claude Code용 심볼릭 링크 경로는 도구로 관리하므로 포맷 대상에서 제외합니다.
+  "ignorePatterns": [".agents/skills/find-skills/**", ".claude/skills/**", "skills-lock.json"],
 }
