@@ -41,7 +41,7 @@ CI 실행 조건은 [CI 설정](.github/workflows/ci.yml)에서 확인합니다.
 | `.github/`        | GitHub Actions·풀 리퀘스트 템플릿 |
 | `.husky/`         | Git 훅 원본 (`_/`는 생성물)       |
 | `.vscode/`        | VS Code 작업 영역 설정·권장 확장  |
-| `.agents/skills/` | 에이전트 스킬 정본                |
+| `.agents/skills/` | 에이전트 스킬 정본 (범용 경로)    |
 | `.claude/skills/` | Claude Code용 스킬 심볼릭 링크    |
 | 루트 설정 파일    | 도구·워크스페이스·공통 검사 설정  |
 
@@ -137,19 +137,16 @@ pnpm install
 
 ### 스킬 변경
 
-로컬 스킬 정본은 `.agents/skills/<이름>/`에서 수정합니다. Claude Code가 인식하도록 `.claude/skills/<이름>`이 `../../.agents/skills/<이름>`을 가리키는 상대 심볼릭 링크를 유지합니다.
+외부 스킬은 `npx skills`로 관리합니다. `-a universal -a claude-code`를 지정하면 `.agents/skills/` 정본, `.claude/skills/` 심볼릭 링크, `skills-lock.json`이 함께 갱신됩니다.
+
+```sh
+npx skills add "<owner/repo>" -a universal -a claude-code
+```
+
+로컬 스킬은 `.agents/skills/<이름>/`에서 작성·수정합니다. Codex·Gemini CLI·Antigravity 등은 `.agents/skills/`를 직접 읽으므로 별도 링크가 필요 없고, Claude Code용 상대 심볼릭 링크만 유지합니다. 이름 변경·삭제 후에는 `.claude/skills/`에 깨진 링크가 남지 않았는지 확인합니다.
 
 ```sh
 ln -s "../../.agents/skills/<이름>" ".claude/skills/<이름>"
-```
-
-이름 변경·삭제 후에는 `.claude/skills/`에 깨진 링크가 남지 않았는지 확인합니다.
-
-외부 스킬 추가·갱신·제거와 `skills-lock.json` 관리는 `npx skills`를 사용합니다.
-
-```sh
-npx skills add "<owner/repo>" -a codex -a claude-code
-npx skills experimental_install -a codex -a claude-code
 ```
 
 ## 검증
