@@ -29,6 +29,6 @@
     "typescript/no-deprecated": "error",
   },
 
-  // 스킬 지원 코드는 .apm/의 원본에서 검사하고 스킬 생성물은 제외합니다.
+  // 스킬 지원 코드는 별도 원격 저장소에서 관리하거나 직접 검증하므로 린트 대상에서 제외합니다.
   "ignorePatterns": [".agents/skills/**", ".claude/skills/**"],
 }

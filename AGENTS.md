@@ -6,6 +6,7 @@
 ## 작업 원칙
 
 - 변경 경로에 적용되는 지침·README·기존 코드를 읽고 요청 범위와 검증 방법을 정합니다.
+- 기본값을 우선하고, 비기본 선택·우회에는 목적·유지 이유·공식 참고 링크를 남깁니다.
 - 현재 브랜치에서 요청 범위만 수정하고 사용자 변경을 보존합니다. 여러 단계가 필요한 작업은 검증 가능한 단위로 나눕니다.
 - 커밋·푸시·풀 리퀘스트는 사용자가 요청한 경우에만 수행합니다. 비밀정보와 로컬 환경 파일은 커밋하지 않습니다. 풀 리퀘스트 본문은 [템플릿](.github/pull_request_template.md)의 항목을 채웁니다.
 - 잠금 파일과 생성물은 직접 편집하지 않습니다. 원본을 수정하고 해당 도구로 재생성합니다.
@@ -14,7 +15,7 @@
 
 | 명령                             | 용도                             |
 | -------------------------------- | -------------------------------- |
-| `mise run setup`                 | 의존성·스킬 설치                 |
+| `mise run setup`                 | 의존성 설치                      |
 | `mise run update`                | 개발 도구·의존성·외부 스킬 갱신  |
 | `pnpm fix`                       | 린트 자동 수정·포맷              |
 | `pnpm check`                     | 전체 검사                        |
@@ -33,17 +34,17 @@ CI 실행 조건은 [CI 설정](.github/workflows/ci.yml)에서 확인합니다.
 
 ## 저장소 구조
 
-| 경로                                 | 역할                              |
-| ------------------------------------ | --------------------------------- |
-| `apps/*`                             | 앱 패키지                         |
-| `libs/*`                             | 공유 라이브러리 패키지            |
-| `tools/*`                            | 개발 도구 패키지                  |
-| `.github/`                           | GitHub Actions·풀 리퀘스트 템플릿 |
-| `.husky/`                            | Git 훅 원본 (`_/`는 생성물)       |
-| `.vscode/`                           | VS Code 작업 영역 설정·권장 확장  |
-| `.apm/skills/`                       | 로컬 스킬 원본                    |
-| `.agents/skills/`, `.claude/skills/` | 스킬 배포본                       |
-| 루트 설정 파일                       | 도구·워크스페이스·공통 검사 설정  |
+| 경로              | 역할                              |
+| ----------------- | --------------------------------- |
+| `apps/*`          | 앱 패키지                         |
+| `libs/*`          | 공유 라이브러리 패키지            |
+| `tools/*`         | 개발 도구 패키지                  |
+| `.github/`        | GitHub Actions·풀 리퀘스트 템플릿 |
+| `.husky/`         | Git 훅 원본 (`_/`는 생성물)       |
+| `.vscode/`        | VS Code 작업 영역 설정·권장 확장  |
+| `.agents/skills/` | 에이전트 스킬 정본 (범용 경로)    |
+| `.claude/skills/` | Claude Code용 스킬 심볼릭 링크    |
+| 루트 설정 파일    | 도구·워크스페이스·공통 검사 설정  |
 
 패키지 검색 범위는 [pnpm-workspace.yaml](pnpm-workspace.yaml)을 따릅니다.
 패키지 경로를 바꾸면 [Vitest 설정](vitest.config.ts)의 `projects`와 위 표도 함께 수정합니다.
@@ -85,16 +86,23 @@ CI 실행 조건은 [CI 설정](.github/workflows/ci.yml)에서 확인합니다.
 
 ### 스킬별 작업
 
-| 스킬                | 소유할 결정·결과                                         |
-| ------------------- | -------------------------------------------------------- |
-| `skill-authoring`   | 스킬 선택 조건·작업 경계·본문과 참고 문서 구성·스킬 평가 |
-| `apm`               | 스킬·도구 탐색·비교, APM 선언·설치·배포와 연결 확인      |
-| `project-structure` | 업무 규칙·상태의 소유자, 도메인 경계·의존 방향           |
-| `typescript`        | TS API·타입·모듈·수명·패키지 구성·TSDoc 문법             |
-| `testing`           | 검증 시나리오·단언·격리·모킹·테스트 실행                 |
-| `documentation`     | 독자·근거·정보 배치·Markdown·API에 설명할 계약           |
-| `simple-korean`     | 의미와 형식을 보존한 한국어 표현·용어                    |
-| `git-commit`        | 커밋 단위·메시지·스테이징·커밋과 요청된 푸시             |
+공용 스킬 13개는 [imhonglu/agent-skills](https://github.com/imhonglu/agent-skills)에서 관리하며 `skills-lock.json`으로 설치합니다.
+
+| 스킬                | 소유할 결정·결과                                                         |
+| ------------------- | ------------------------------------------------------------------------ |
+| `code-architecture` | 도메인 경계·의존 방향 + 언어 무관 모듈·디렉터리 배치(단일 진입·`types/`) |
+| `typescript`        | TS 타입·비동기·오류·TSDoc·`exports`/`tsconfig`/빌드 구성                 |
+| `config-authoring`  | 기본값 우선·근거 링크 주석·버전/잠금 정본·CI 최소 권한                   |
+| `testing`           | 검증 시나리오·단언·격리·모킹·속성 기반(PBT)·테스트 실행                  |
+| `code-review`       | 독립 diff·PR 결함·회귀·계약·보안·테스트 공백 리뷰                        |
+| `debugging`         | 재현 우선·최소 반례·가설 검증·근본 원인 수정·회귀 테스트 승격            |
+| `docs-authoring`    | 기술 문서·README·API 계약·사용 안내·설계 제안·ADR                        |
+| `korean-editing`    | 간결하고 자연스러운 한국어 문구·초안·주석·템플릿 정제                    |
+| `git-commit`        | Conventional Commits·커밋 단위·스테이징·`rebase` 정리·푸시               |
+| `pr-authoring`      | GitHub PR·GitLab MR 공통 표준 템플릿·본문 작성/갱신·`gh`/`glab` 절차     |
+| `agents-authoring`  | `AGENTS.md` 작성·정제(기본값 생략·비기본 정책 정본 링크 원칙 포함)       |
+| `skill-authoring`   | `SKILL.md` 선택 조건·경계·본문·참고 문서 작성·정제                       |
+| `skill-eval`        | 같은 과제·조건 실행 비교를 통한 지침 개선·효과 평가                      |
 
 설계 내용을 결정하는 작업과 그 결정을 문서로 전달하는 작업을 구분합니다.
 
@@ -104,7 +112,7 @@ CI 실행 조건은 [CI 설정](.github/workflows/ci.yml)에서 확인합니다.
 
 #### 일괄 갱신
 
-전체 갱신 시 아래 명령을 순서대로 실행합니다. 개발 도구·워크스페이스 의존성은 메이저 버전까지, 외부 스킬은 선언된 ref 범위에서 갱신합니다.
+전체 갱신 시 아래 명령을 순서대로 실행합니다. 개발 도구·워크스페이스 의존성은 메이저 버전까지, `skills-lock.json`의 외부 스킬은 최신 버전으로 갱신합니다.
 
 ```sh
 mise run update
@@ -136,15 +144,21 @@ mise run setup
 pnpm install
 ```
 
-### 로컬 스킬 변경
+### 스킬 변경
 
-`.apm/skills/`의 원본을 수정하고 아래 명령으로 `.agents/skills/`·`.claude/skills/`와 `apm.lock.yaml`을 재생성합니다. 배포본에만 있는 사용자 변경은 먼저 원본과 대조해 보존합니다.
+공용 스킬과 외부 스킬은 `npx skills`로 관리합니다. `-a universal -a claude-code`를 지정하면 `.agents/skills/` 정본, `.claude/skills/` 심볼릭 링크, `skills-lock.json`이 함께 갱신됩니다.
 
 ```sh
-mise exec -- apm install
+npx skills add "imhonglu/agent-skills" -a universal -a claude-code
 ```
 
-이름 변경·삭제 후에는 옛 배포 경로가 남지 않았는지도 확인합니다.
+저장소 전용 로컬 스킬을 추가할 때는 `.agents/skills/<이름>/`에 작성하고 Claude Code용 상대 심볼릭 링크를 함께 유지합니다. 이름 변경·삭제 후에는 `.claude/skills/`에 깨진 링크가 남지 않았는지 확인합니다.
+
+```sh
+ln -s "../../.agents/skills/<이름>" ".claude/skills/<이름>"
+```
+
+`.agents/skills/**`와 `.claude/skills/**`는 `oxlint`·`oxfmt`·`cspell` 검사에서 제외되므로 로컬 스킬을 수정하면 링크·형식·철자를 직접 확인합니다.
 
 ## 검증
 
