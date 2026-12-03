@@ -22,7 +22,7 @@ jobs:
     env:
       HUSKY: "0"
 
-    # 개발 도구·의존성·스킬을 설치한 뒤 검사합니다.
+    # 개발 도구·의존성을 설치한 뒤 검사합니다.
     steps:
       - uses: actions/checkout@v7
       - uses: jdx/mise-action@v4
@@ -33,7 +33,7 @@ jobs:
           MISE_LOCKED: "1"
       - run: mise run setup
 
-      # 설치가 추적 파일을 바꾸면 스킬 생성물·잠금 파일이 원본과 맞지 않으므로 실패시킵니다.
+      # 설치가 추적 파일을 바꾸면 잠금 파일이 원본과 맞지 않으므로 실패시킵니다.
       # 참고: https://git-scm.com/docs/git-diff#Documentation/git-diff.txt---exit-code
       - run: git diff --exit-code
       - run: pnpm check
