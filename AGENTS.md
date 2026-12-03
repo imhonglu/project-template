@@ -27,10 +27,10 @@
 명령 정의는 [package.json](package.json)과 [mise.toml](mise.toml)에서 확인합니다.
 CI 실행 조건은 [CI 설정](.github/workflows/ci.yml)에서 확인합니다.
 
-`pnpm check`는 포맷 검사 → Oxlint의 린트·컴파일러 진단(실험적인 `--type-check`) → 철자 검사 → 미사용 항목 검사 → 런타임 테스트 순서로 실행합니다.
+`pnpm check`는 포맷 검사 → Oxlint의 린트·컴파일러 진단(`--type-check`) → 철자 검사 → 미사용 항목 검사 → 런타임 테스트 순서로 실행합니다.
 
-`--type-check`는 `check`에서 실행하며 `fix`·Git 훅·전역 `typeCheck` 옵션에는 추가하지 않습니다. 별도 TypeScript 진단이 필요하면 기존 `pnpm typecheck`를 사용합니다.
-루트 tsconfig는 설정 파일만 포함하므로 패키지는 자체 `typecheck`와 파일 포함 범위를 확인합니다. tsconfig의 `include`·`exclude`만으로 Oxlint의 파일 탐색 범위가 제한되지는 않습니다.
+타입 검사는 `oxlint --type-check`에 단일 위임하며 별도 `typecheck` 스크립트는 두지 않습니다. `--type-check`는 `check`에서만 실행하고 `fix`·Git 훅·전역 `typeCheck` 옵션에는 추가하지 않습니다.
+루트 tsconfig는 설정 파일만 포함하므로 패키지는 자체 `tsconfig.json`과 파일 포함 범위를 확인합니다. tsconfig의 `include`·`exclude`만으로 Oxlint의 파일 탐색 범위가 제한되지는 않습니다.
 
 ## 저장소 구조
 

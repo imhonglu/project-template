@@ -11,7 +11,7 @@
   // 참고: https://knip.dev/reference/jsdoc-tsdoc-tags
   "tags": ["-lintignore"],
 
-  // 에이전트 스킬 보조 스크립트(.mts 등)는 독립 CLI로 실행되므로 미사용 파일 검사에서 제외합니다.
+  // 에이전트 스킬 보조 스크립트(.ts 등)는 독립 CLI로 실행되므로 미사용 파일 검사에서 제외합니다.
   //
   // 참고: https://knip.dev/reference/configuration#ignorefiles
   "ignoreFiles": [".agents/skills/**"],
