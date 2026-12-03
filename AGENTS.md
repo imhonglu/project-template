@@ -6,7 +6,7 @@
 ## 작업 원칙
 
 - 변경 경로에 적용되는 지침·README·기존 코드를 읽고 요청 범위와 검증 방법을 정합니다.
-- 기본값을 우선하고, 비기본 선택·우회에는 목적·유지 이유·공식 참고 링크를 남깁니다.
+- 기본값과 최신 안정 버전을 우선하고, 비기본 선택·우회·버전 고정에는 목적·유지 이유·공식 참고 링크를 남깁니다.
 - 현재 브랜치에서 요청 범위만 수정하고 사용자 변경을 보존합니다. 여러 단계가 필요한 작업은 검증 가능한 단위로 나눕니다.
 - 커밋·푸시·풀 리퀘스트는 사용자가 요청한 경우에만 수행합니다. 비밀정보와 로컬 환경 파일은 커밋하지 않습니다. 풀 리퀘스트 본문은 [템플릿](.github/pull_request_template.md)의 항목을 채웁니다.
 - 잠금 파일과 생성물은 직접 편집하지 않습니다. 원본을 수정하고 해당 도구로 재생성합니다.
@@ -86,23 +86,22 @@ CI 실행 조건은 [CI 설정](.github/workflows/ci.yml)에서 확인합니다.
 
 ### 스킬별 작업
 
-공용 스킬 13개는 [imhonglu/agent-skills](https://github.com/imhonglu/agent-skills)에서 관리하며 `skills-lock.json`으로 설치합니다.
+공용 스킬 12개는 [imhonglu/agent-skills](https://github.com/imhonglu/agent-skills)에서 관리하며 `skills-lock.json`으로 설치합니다.
 
-| 스킬                | 소유할 결정·결과                                                         |
-| ------------------- | ------------------------------------------------------------------------ |
-| `code-architecture` | 도메인 경계·의존 방향 + 언어 무관 모듈·디렉터리 배치(단일 진입·`types/`) |
-| `typescript`        | TS 타입·비동기·오류·TSDoc·`exports`/`tsconfig`/빌드 구성                 |
-| `config-authoring`  | 기본값 우선·근거 링크 주석·버전/잠금 정본·CI 최소 권한                   |
-| `testing`           | 검증 시나리오·단언·격리·모킹·속성 기반(PBT)·테스트 실행                  |
-| `code-review`       | 독립 diff·PR 결함·회귀·계약·보안·테스트 공백 리뷰                        |
-| `debugging`         | 재현 우선·최소 반례·가설 검증·근본 원인 수정·회귀 테스트 승격            |
-| `docs-authoring`    | 기술 문서·README·API 계약·사용 안내·설계 제안·ADR                        |
-| `korean-editing`    | 간결하고 자연스러운 한국어 문구·초안·주석·템플릿 정제                    |
-| `git-commit`        | Conventional Commits·커밋 단위·스테이징·`rebase` 정리·푸시               |
-| `pr-authoring`      | GitHub PR·GitLab MR 공통 표준 템플릿·본문 작성/갱신·`gh`/`glab` 절차     |
-| `agents-authoring`  | `AGENTS.md` 작성·정제(기본값 생략·비기본 정책 정본 링크 원칙 포함)       |
-| `skill-authoring`   | `SKILL.md` 선택 조건·경계·본문·참고 문서 작성·정제                       |
-| `skill-eval`        | 같은 과제·조건 실행 비교를 통한 지침 개선·효과 평가                      |
+| 스킬                | 소유할 결정·결과                                                                  |
+| ------------------- | --------------------------------------------------------------------------------- |
+| `code-architecture` | 도메인 경계·의존 방향 + 언어 무관 모듈·배치(단일 진입·`types/`·`testing/`·`e2e/`) |
+| `typescript`        | TS 타입·비동기·오류·TSDoc·`exports`/`tsconfig`/빌드 구성                          |
+| `testing`           | 검증 시나리오·단언·격리·모킹·속성 기반(PBT)·fixture·E2E·테스트 실행               |
+| `code-review`       | 독립 diff·PR 결함·회귀·계약·보안·테스트 공백 리뷰                                 |
+| `debugging`         | 재현 우선·최소 반례·가설 검증·근본 원인 수정·회귀 테스트 승격                     |
+| `docs-authoring`    | 기술 문서·README·API 계약·사용 안내·설계 제안·ADR                                 |
+| `korean-editing`    | 간결하고 자연스러운 한국어 문구·초안·주석·템플릿 정제                             |
+| `git-commit`        | Conventional Commits·커밋 단위·스테이징·`rebase` 정리·푸시                        |
+| `pr-authoring`      | GitHub PR·GitLab MR 공통 표준 템플릿·본문 작성/갱신·`gh`/`glab` 절차              |
+| `agents-authoring`  | `AGENTS.md` 작성·정제(기본값·최신 안정 버전 우선·근거 링크·단일 정본 원칙)        |
+| `skill-authoring`   | `SKILL.md` 선택 조건·경계·본문·참고 문서 작성·정제                                |
+| `skill-eval`        | 같은 과제·조건 실행 비교를 통한 지침 개선·효과 평가                               |
 
 설계 내용을 결정하는 작업과 그 결정을 문서로 전달하는 작업을 구분합니다.
 
