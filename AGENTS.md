@@ -86,7 +86,7 @@ CI 실행 조건은 [CI 설정](.github/workflows/ci.yml)에서 확인합니다.
 
 ### 스킬별 작업
 
-공용 스킬 12개는 [imhonglu/agent-skills](https://github.com/imhonglu/agent-skills)에서 관리하며 `skills-lock.json`으로 설치합니다.
+공용 스킬 11개는 [imhonglu/agent-skills](https://github.com/imhonglu/agent-skills)에서 관리하며 `skills-lock.json`으로 설치합니다.
 
 | 스킬                | 소유할 결정·결과                                                                  |
 | ------------------- | --------------------------------------------------------------------------------- |
@@ -101,7 +101,6 @@ CI 실행 조건은 [CI 설정](.github/workflows/ci.yml)에서 확인합니다.
 | `pr-authoring`      | GitHub PR·GitLab MR 공통 표준 템플릿·본문 작성/갱신·`gh`/`glab` 절차              |
 | `agents-authoring`  | `AGENTS.md` 작성·정제(기본값·최신 안정 버전 우선·근거 링크·단일 정본 원칙)        |
 | `skill-authoring`   | `SKILL.md` 선택 조건·경계·본문·참고 문서 작성·정제                                |
-| `skill-eval`        | 같은 과제·조건 실행 비교를 통한 지침 개선·효과 평가                               |
 
 설계 내용을 결정하는 작업과 그 결정을 문서로 전달하는 작업을 구분합니다.
 
