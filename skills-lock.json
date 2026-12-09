@@ -8,29 +8,29 @@
       "sourceType": "github"
     },
     "code-architecture": {
-      "commit": "5b5c7c5e5a360b970489e0745ad0fa75f9a99eb2",
-      "computedHash": "fe3454fb4c7892ed3490f0fe6d3da1b0de131d794bdcf649c61fc0efdf287aef",
+      "commit": "3ec3d5d8df2e6b185f39c3675ce8be63490a814b",
+      "computedHash": "0a2a7679541049bc0acadd972d2ee58a4938e69cae8cb0dd15091691e5c7432b",
       "skillPath": "skills/code-architecture/SKILL.md",
       "source": "imhonglu/agent-skills",
       "sourceType": "github"
     },
     "code-review": {
-      "commit": "8d25e4a3ca5e125248d3f3ad09106f1edaaf5e24",
-      "computedHash": "9ba7e149e8ef7f39c59fabd99f3e61e6515f9fb22c04357c6f8f839d729407ef",
+      "commit": "3ec3d5d8df2e6b185f39c3675ce8be63490a814b",
+      "computedHash": "9ce7406b566229afc09b6d192be93fcda08de5bba1b3bc135ce191ea2ce79688",
       "skillPath": "skills/code-review/SKILL.md",
       "source": "imhonglu/agent-skills",
       "sourceType": "github"
     },
     "debugging": {
-      "commit": "27eddf26919f9a3a88cd71c715f88774ccf9aa33",
-      "computedHash": "322199b107fdde25dc5b06e2e01a2eb8ec5d8e28aae2567650273f8d676cc24c",
+      "commit": "3ec3d5d8df2e6b185f39c3675ce8be63490a814b",
+      "computedHash": "41c50342e6940ecd941e20e975d2a10787ef4ba58d233f2547339d8eae70eae4",
       "skillPath": "skills/debugging/SKILL.md",
       "source": "imhonglu/agent-skills",
       "sourceType": "github"
     },
     "docs-authoring": {
-      "commit": "f71ce86993dab5c3913cf539f438586abfd1078a",
-      "computedHash": "d147b2d64427474c4be24b32190427ef9c9e43ff3c17e812f0a1ae8c0015ca5f",
+      "commit": "3ec3d5d8df2e6b185f39c3675ce8be63490a814b",
+      "computedHash": "a17f18cc65a3ed6ae837126e508688ca808ff0c16f58523e59b157e24b960cd4",
       "skillPath": "skills/docs-authoring/SKILL.md",
       "source": "imhonglu/agent-skills",
       "sourceType": "github"
@@ -71,8 +71,8 @@
       "sourceType": "github"
     },
     "typescript": {
-      "commit": "5b5c7c5e5a360b970489e0745ad0fa75f9a99eb2",
-      "computedHash": "a2402af4a9e973110dff53adde790a34edb3ad46a0170e427b083adb9abdd0a2",
+      "commit": "3ec3d5d8df2e6b185f39c3675ce8be63490a814b",
+      "computedHash": "aaa82ecfd63ce7983dce2025c9cfd600ad11286a83302bf9035e6bedb064e624",
       "skillPath": "skills/typescript/SKILL.md",
       "source": "imhonglu/agent-skills",
       "sourceType": "github"
