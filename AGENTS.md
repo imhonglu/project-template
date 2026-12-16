@@ -25,7 +25,6 @@
 | `pnpm exec vitest`               | 테스트 감시 모드                 |
 
 명령 정의는 [package.json](package.json)과 [mise.toml](mise.toml)에서 확인합니다.
-CI 실행 조건은 [CI 설정](.github/workflows/ci.yml)에서 확인합니다.
 
 `pnpm check`는 포맷 검사 → Oxlint의 린트·컴파일러 진단(`--type-check`) → 철자 검사 → 미사용 항목 검사 → 런타임 테스트 순서로 실행합니다.
 
@@ -34,17 +33,17 @@ CI 실행 조건은 [CI 설정](.github/workflows/ci.yml)에서 확인합니다.
 
 ## 저장소 구조
 
-| 경로              | 역할                              |
-| ----------------- | --------------------------------- |
-| `apps/*`          | 앱 패키지                         |
-| `libs/*`          | 공유 라이브러리 패키지            |
-| `tools/*`         | 개발 도구 패키지                  |
-| `.github/`        | GitHub Actions·풀 리퀘스트 템플릿 |
-| `.husky/`         | Git 훅 원본 (`_/`는 생성물)       |
-| `.vscode/`        | VS Code 작업 영역 설정·권장 확장  |
-| `.agents/skills/` | 에이전트 스킬 정본 (범용 경로)    |
-| `.claude/skills/` | Claude Code용 스킬 심볼릭 링크    |
-| 루트 설정 파일    | 도구·워크스페이스·공통 검사 설정  |
+| 경로              | 역할                             |
+| ----------------- | -------------------------------- |
+| `apps/*`          | 앱 패키지                        |
+| `libs/*`          | 공유 라이브러리 패키지           |
+| `tools/*`         | 개발 도구 패키지                 |
+| `.github/`        | 풀 리퀘스트 템플릿               |
+| `.husky/`         | Git 훅 원본 (`_/`는 생성물)      |
+| `.vscode/`        | VS Code 작업 영역 설정·권장 확장 |
+| `.agents/skills/` | 에이전트 스킬 정본 (범용 경로)   |
+| `.claude/skills/` | Claude Code용 스킬 심볼릭 링크   |
+| 루트 설정 파일    | 도구·워크스페이스·공통 검사 설정 |
 
 패키지 검색 범위는 [pnpm-workspace.yaml](pnpm-workspace.yaml)을 따릅니다.
 패키지 경로를 바꾸면 [Vitest 설정](vitest.config.ts)의 `projects`와 위 표도 함께 수정합니다.
@@ -122,12 +121,12 @@ mise run setup
 [mise.toml](mise.toml)에서 해당 도구의 버전을 수정한 뒤 잠금 파일을 갱신하고 변경된 환경을 설치합니다.
 
 ```sh
-mise lock --platform macos-arm64,linux-x64
+mise lock --platform macos-arm64
 mise install --locked
 mise run setup
 ```
 
-지원 플랫폼을 추가하면 위 명령의 `--platform` 값과 `mise.toml`의 `tasks.update`에 있는 플랫폼 목록을 함께 수정합니다.
+Linux CI 등 새 플랫폼을 도입하면 위 명령의 `--platform` 값과 `mise.toml`의 `tasks.update`에 있는 플랫폼 목록을 함께 수정합니다.
 
 ### 패키지 의존성 변경 (pnpm)
 
@@ -163,7 +162,7 @@ ln -s "../../.agents/skills/<이름>" ".claude/skills/<이름>"
 ### Git 훅
 
 의존성 설치 시 `prepare` 스크립트가 Husky 훅을 등록합니다.
-수동으로 재설정하려면 `pnpm run prepare`를 실행합니다. CI에서는 `HUSKY=0`으로 훅 설치를 생략합니다.
+수동으로 재설정하려면 `pnpm run prepare`를 실행합니다.
 
 | 훅                              | 동작                                            | 설정                                           |
 | ------------------------------- | ----------------------------------------------- | ---------------------------------------------- |
