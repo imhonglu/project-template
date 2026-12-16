@@ -1,185 +1,46 @@
 # 에이전트 작업 지침
 
-저장소 전체에 적용하는 변경·검증 규칙입니다. 명령은 저장소 루트에서 실행합니다.
-최초 설치는 [README.md](README.md#시작)를 따릅니다.
+명령은 저장소 루트에서 실행합니다. 최초 설치는 [README의 시작](README.md#시작)을 따릅니다.
 
 ## 작업 원칙
 
-- 변경 경로에 적용되는 지침·README·기존 코드를 읽고 요청 범위와 검증 방법을 정합니다.
-- 기본값과 최신 안정 버전을 우선하고, 비기본 선택·우회·버전 고정에는 목적·유지 이유·공식 참고 링크를 남깁니다.
-- 현재 브랜치에서 요청 범위만 수정하고 사용자 변경을 보존합니다. 여러 단계가 필요한 작업은 검증 가능한 단위로 나눕니다.
-- 커밋·푸시·풀 리퀘스트는 사용자가 요청한 경우에만 수행합니다. 비밀정보와 로컬 환경 파일은 커밋하지 않습니다. 풀 리퀘스트 본문은 [템플릿](.github/pull_request_template.md)의 항목을 채웁니다.
+- 변경 경로의 지침을 확인하고 현재 브랜치에서 요청 범위만 수정합니다. 사용자 변경은 보존합니다.
+- 커밋·푸시·풀 리퀘스트는 사용자가 요청한 경우에만 수행합니다. 풀 리퀘스트 본문은 [템플릿](.github/pull_request_template.md)의 항목을 채웁니다.
+- `main`에 직접 반영하거나 Git 훅·서명을 우회하지 않습니다. 비밀정보와 로컬 환경 파일은 커밋하지 않습니다.
 - 잠금 파일과 생성물은 직접 편집하지 않습니다. 원본을 수정하고 해당 도구로 재생성합니다.
-
-## 명령
-
-| 명령                             | 용도                             |
-| -------------------------------- | -------------------------------- |
-| `mise run setup`                 | 의존성 설치                      |
-| `mise run update`                | 개발 도구·의존성·외부 스킬 갱신  |
-| `pnpm fix`                       | 린트 자동 수정·포맷              |
-| `pnpm check`                     | 전체 검사                        |
-| `pnpm knip`                      | 미사용 파일·의존성·내보내기 검사 |
-| `pnpm test`                      | 전체 Vitest 테스트               |
-| `pnpm test --project <패키지명>` | 패키지별 테스트                  |
-| `pnpm exec vitest`               | 테스트 감시 모드                 |
-
-명령 정의는 [package.json](package.json)과 [mise.toml](mise.toml)에서 확인합니다.
-
-`pnpm check`는 포맷 검사 → Oxlint의 린트·컴파일러 진단(`--type-check`) → 철자 검사 → 미사용 항목 검사 → 런타임 테스트 순서로 실행합니다.
-
-타입 검사는 `oxlint --type-check`에 단일 위임하며 별도 `typecheck` 스크립트는 두지 않습니다. `--type-check`는 `check`에서만 실행하고 `fix`·Git 훅·전역 `typeCheck` 옵션에는 추가하지 않습니다.
-루트 tsconfig는 설정 파일만 포함하므로 패키지는 자체 `tsconfig.json`과 파일 포함 범위를 확인합니다. tsconfig의 `include`·`exclude`만으로 Oxlint의 파일 탐색 범위가 제한되지는 않습니다.
-
-## 저장소 구조
-
-| 경로              | 역할                             |
-| ----------------- | -------------------------------- |
-| `apps/*`          | 앱 패키지                        |
-| `libs/*`          | 공유 라이브러리 패키지           |
-| `tools/*`         | 개발 도구 패키지                 |
-| `.github/`        | 풀 리퀘스트 템플릿               |
-| `.husky/`         | Git 훅 원본 (`_/`는 생성물)      |
-| `.vscode/`        | VS Code 작업 영역 설정·권장 확장 |
-| `.agents/skills/` | 에이전트 스킬 정본 (범용 경로)   |
-| `.claude/skills/` | Claude Code용 스킬 심볼릭 링크   |
-| 루트 설정 파일    | 도구·워크스페이스·공통 검사 설정 |
-
-패키지 검색 범위는 [pnpm-workspace.yaml](pnpm-workspace.yaml)을 따릅니다.
-패키지 경로를 바꾸면 [Vitest 설정](vitest.config.ts)의 `projects`와 위 표도 함께 수정합니다.
-실행 환경·프레임워크·빌드·배포는 패키지별로 구성합니다.
 
 ## 작성 규칙
 
-### 파일·디렉터리
+- 기존 패키지 구조를 따르고 파일·디렉터리 이름은 `kebab-case`로 씁니다. `README.md`·`AGENTS.md`·`SKILL.md`와 도구가 요구하는 이름은 유지합니다.
+- 기본값과 최신 안정 버전을 우선하고 설정 기본값은 생략합니다. 비기본 선택·우회·버전 고정은 목적·유지 이유·공식 링크 순으로 주석에 적습니다. 주석 블록 위에는 빈 줄을 두되 파일 맨 위는 제외하고 객체 시작 직후는 포맷 도구를 따릅니다.
+- 소개·최초 설치는 루트 README에, 패키지 사용법과 주석을 달 수 없는 설정의 근거는 해당 README에 둡니다. `mise.toml`·`package.json`·잠금 파일의 버전은 문서에 중복 기록하지 않습니다.
+- 공통 규칙은 루트 `AGENTS.md`에, 하위 지침에는 상위와 다른 내용만 둡니다.
 
-기존 패키지 구조를 따르고 컴포넌트를 포함한 파일·디렉터리 이름은 `kebab-case`로 씁니다. `README.md`·`AGENTS.md`·`SKILL.md`와 도구가 요구하는 이름은 유지합니다.
+## 패키지와 검사
 
-### 설정·문서
-
-| 검사                        | 설정                                                                        |
-| --------------------------- | --------------------------------------------------------------------------- |
-| 타입·린트                   | [tsconfig.base.json](tsconfig.base.json)·[.oxlintrc.jsonc](.oxlintrc.jsonc) |
-| 포맷                        | [.oxfmtrc.jsonc](.oxfmtrc.jsonc)·[.editorconfig](.editorconfig)             |
-| 철자                        | [cspell.config.jsonc](cspell.config.jsonc)                                  |
-| 미사용 파일·의존성·내보내기 | [.knip.jsonc](.knip.jsonc)                                                  |
-
-- 설정 기본값은 생략합니다. 필요한 주석은 목적·유지 이유·공식 참고 링크 순서로 짧게 씁니다.
-- 주석 블록 위에 빈 줄을 둡니다. 파일 최상단·연속 주석 내부는 제외하며, 객체 시작 직후는 포맷 도구의 결과를 따릅니다.
-- 소개·최초 설치는 루트 README, 패키지별 사용법은 해당 README에 둡니다. 주석을 지원하지 않는 설정의 근거도 해당 README에 남깁니다.
-- 도구 버전은 `mise.toml`, 의존성은 각 `package.json`, 설치 버전은 잠금 파일에서 관리합니다. 문서에 버전을 중복 기록하지 않습니다.
-
-## 지침과 스킬의 소유권
-
-| 정보                                         | 정본                      |
-| -------------------------------------------- | ------------------------- |
-| 저장소 공통 제약·경로·명령·필수 검사         | 루트 `AGENTS.md`          |
-| 특정 경로에만 적용할 차이·예외               | 해당 경로의 `AGENTS.md`   |
-| 독립적으로 요청하고 완료할 수 있는 작업 절차 | 해당 스킬의 `SKILL.md`    |
-| 같은 작업의 조건별 예제·도구별 상세          | 해당 스킬의 `references/` |
-| 소개·설치·사용법                             | 루트·패키지 README        |
-| 일회성 계획·진행 상황·승인                   | 해당 작업 기록            |
-
-하위 지침에는 상위와 다른 내용만 둡니다. 규칙은 소유한 정본에서 갱신하고, 다른 문서에는 필요한 적용 예나 연결만 남깁니다.
-스킬은 다른 스킬의 필수 호출 없이 담당 작업을 끝낼 수 있게 작성합니다. 대상 저장소의 지침·설정·코드는 작업 근거로 읽습니다.
-
-### 스킬별 작업
-
-공용 스킬 11개는 [imhonglu/agent-skills](https://github.com/imhonglu/agent-skills)에서 관리하며 `skills-lock.json`으로 설치합니다.
-
-| 스킬                | 소유할 결정·결과                                                                  |
-| ------------------- | --------------------------------------------------------------------------------- |
-| `code-architecture` | 도메인 경계·의존 방향 + 언어 무관 모듈·배치(단일 진입·`types/`·`testing/`·`e2e/`) |
-| `typescript`        | TS 타입·비동기·오류·TSDoc·`exports`/`tsconfig`/빌드 구성                          |
-| `testing`           | 검증 시나리오·단언·격리·모킹·속성 기반(PBT)·fixture·E2E·테스트 실행               |
-| `code-review`       | 독립 diff·PR 결함·회귀·계약·보안·테스트 공백 리뷰                                 |
-| `debugging`         | 재현 우선·최소 반례·가설 검증·근본 원인 수정·회귀 테스트 승격                     |
-| `docs-authoring`    | 기술 문서·README·API 계약·사용 안내·설계 제안·ADR                                 |
-| `korean-editing`    | 간결하고 자연스러운 한국어 문구·초안·주석·템플릿 정제                             |
-| `git-commit`        | Conventional Commits·커밋 단위·스테이징·`rebase` 정리·푸시                        |
-| `pr-authoring`      | GitHub PR·GitLab MR 공통 표준 템플릿·본문 작성/갱신·`gh`/`glab` 절차              |
-| `agents-authoring`  | `AGENTS.md` 작성·정제(기본값·최신 안정 버전 우선·근거 링크·단일 정본 원칙)        |
-| `skill-authoring`   | `SKILL.md` 선택 조건·경계·본문·참고 문서 작성·정제                                |
-
-설계 내용을 결정하는 작업과 그 결정을 문서로 전달하는 작업을 구분합니다.
+- 패키지 검색 경로를 바꾸면 [pnpm-workspace.yaml](pnpm-workspace.yaml)과 [vitest.config.ts](vitest.config.ts)의 `projects`를 함께 수정합니다.
+- 타입 검사는 `pnpm check`의 `oxlint --type-check`에만 맡깁니다. 별도 `typecheck` 스크립트를 두거나 `fix`·Git 훅·전역 `typeCheck` 옵션에 추가하지 않습니다.
+- 루트 `tsconfig.json`은 `*.config.ts`만 포함하므로 패키지별 `tsconfig.json`의 파일 범위를 확인합니다. `include`·`exclude`만으로 Oxlint의 탐색 범위를 제한할 수 없습니다.
+- 첫 테스트를 추가하면 루트 `vitest.config.ts`에서 `passWithNoTests`를 제거합니다.
 
 ## 작업별 절차
 
 ### 도구·의존성 갱신 (mise)
 
-#### 일괄 갱신
+- 일괄 갱신은 `mise run update` → `mise run setup` 순으로 실행합니다.
+- `mise.toml`에서 도구 버전을 직접 바꾸면 `mise lock --platform macos-arm64` → `mise install --locked` → `mise run setup` 순으로 실행합니다. 플랫폼 추가 시 이 명령의 `--platform`과 `tasks.update`의 플랫폼 목록을 함께 갱신합니다.
+- 공유 버전은 `pnpm-workspace.yaml`의 catalog에 선언하고 `catalog:`로 참조합니다. 내부 패키지는 `workspace:*`로 연결하고 진입점은 `exports`로 정의합니다. 대상 패키지의 `package.json`을 수정한 뒤 `pnpm install`로 `pnpm-lock.yaml`을 갱신합니다.
 
-전체 갱신 시 아래 명령을 순서대로 실행합니다. 개발 도구·워크스페이스 의존성은 메이저 버전까지, `skills-lock.json`의 외부 스킬은 최신 버전으로 갱신합니다.
+### 스킬
 
-```sh
-mise run update
-mise run setup
-```
-
-#### 도구 버전 직접 변경
-
-[mise.toml](mise.toml)에서 해당 도구의 버전을 수정한 뒤 잠금 파일을 갱신하고 변경된 환경을 설치합니다.
-
-```sh
-mise lock --platform macos-arm64
-mise install --locked
-mise run setup
-```
-
-Linux CI 등 새 플랫폼을 도입하면 위 명령의 `--platform` 값과 `mise.toml`의 `tasks.update`에 있는 플랫폼 목록을 함께 수정합니다.
-
-### 패키지 의존성 변경 (pnpm)
-
-변경 대상 패키지의 `package.json`을 수정합니다.
-
-- 공유 버전은 [pnpm-workspace.yaml](pnpm-workspace.yaml)의 catalog에 선언하고 `catalog:`로 참조합니다.
-- 내부 패키지는 `workspace:*`로 연결하고 진입점은 `exports`로 정의합니다.
-
-선언을 변경한 뒤 `pnpm-lock.yaml`을 갱신합니다.
-
-```sh
-pnpm install
-```
-
-### 스킬 변경
-
-공용 스킬과 외부 스킬은 `npx skills`로 관리합니다. `-a universal -a claude-code`를 지정하면 `.agents/skills/` 정본, `.claude/skills/` 심볼릭 링크, `skills-lock.json`이 함께 갱신됩니다.
-
-```sh
-npx skills add "imhonglu/agent-skills" -a universal -a claude-code
-```
-
-저장소 전용 로컬 스킬을 추가할 때는 `.agents/skills/<이름>/`에 작성하고 Claude Code용 상대 심볼릭 링크를 함께 유지합니다. 이름 변경·삭제 후에는 `.claude/skills/`에 깨진 링크가 남지 않았는지 확인합니다.
-
-```sh
-ln -s "../../.agents/skills/<이름>" ".claude/skills/<이름>"
-```
-
-`.agents/skills/**`와 `.claude/skills/**`는 `oxlint`·`oxfmt`·`cspell` 검사에서 제외되므로 로컬 스킬을 수정하면 링크·형식·철자를 직접 확인합니다.
-
-## 검증
-
-### Git 훅
-
-의존성 설치 시 `prepare` 스크립트가 Husky 훅을 등록합니다.
-수동으로 재설정하려면 `pnpm run prepare`를 실행합니다.
-
-| 훅                              | 동작                                            | 설정                                           |
-| ------------------------------- | ----------------------------------------------- | ---------------------------------------------- |
-| [pre-commit](.husky/pre-commit) | 스테이징된 파일의 린트 자동 수정·포맷·철자 검사 | [lint-staged.config.ts](lint-staged.config.ts) |
-| [commit-msg](.husky/commit-msg) | 커밋 메시지 형식 검사                           | [commitlint.config.ts](commitlint.config.ts)   |
-
-lint-staged의 수정 결과는 스테이징에 반영하며 부분 스테이징을 보존합니다. pre-commit은 `pnpm check`를 대체하지 않습니다.
-
-### 테스트
-
-루트 [vitest.config.ts](vitest.config.ts)가 패키지별 테스트를 모아 실행합니다.
-
-초기 테스트 동작과 허용 범위는 [README.md](README.md#시작)를 참고합니다. 테스트를 추가하면 루트의 `passWithNoTests`를 제거합니다.
+- 공용·외부 스킬은 `npx skills`로 관리하고 `npx skills add <출처> -a universal -a claude-code`로 추가합니다.
+- 로컬 스킬은 `.agents/skills/<이름>/`에 작성하고 `.claude/skills/<이름>`에 `../../.agents/skills/<이름>`을 가리키는 상대 심볼릭 링크를 둡니다.
+- 두 스킬 디렉터리는 `oxlint`·`oxfmt`·`cspell`에서, `skills-lock.json`은 `oxfmt`·`cspell`에서 제외됩니다. 변경·삭제 후 링크·형식·철자를 직접 확인합니다.
+- 외부 스킬 갱신 시 `skills-lock.json`의 출처·고정 커밋과 지정한 설치 대상을 실제 파일·링크 변경과 대조합니다.
 
 ## 완료 조건
 
-1. `pnpm fix`로 린트·포맷을 정리합니다. 사용자 변경이 섞여 있으면 전체 자동 수정 대신 개별 도구로 이번 작업의 파일만 정리합니다.
-2. 필요한 생성물을 재생성해 원본 변경과 함께 반영하고 관련 문서와의 일치 여부를 확인합니다.
-3. `pnpm check`를 실행하고 이번 변경으로 발생한 실패를 해결합니다. 이 명령의 앞선 검사가 실패하면 이후 검사는 실행되지 않습니다.
-4. 변경 내용·검증 결과·남은 제약을 보고합니다. 기존 실패와 실행하지 못한 검사는 원인을 구분해 밝힙니다.
+1. `pnpm fix`로 정리하되 사용자 변경이 섞이면 개별 도구로 이번 작업의 파일만 정리합니다.
+2. 생성물을 재생성해 원본과 함께 반영하고 관련 문서와 대조합니다.
+3. Git 훅과 별도로 `pnpm check`를 실행하고 이번 변경으로 발생한 실패를 해결합니다. 앞선 검사가 실패하면 이후 검사는 실행되지 않습니다.
+4. 변경 내용·검증 결과·남은 제약을 보고하고 기존 실패와 미실행 검사의 원인을 구분합니다.
