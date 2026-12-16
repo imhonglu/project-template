@@ -1,131 +1,35 @@
-# 비동기 초기화와 소유권
+# 비동기 자원 수명과 오류 처리
 
-## 목차
+## 소유권과 종료
 
-- [준비가 끝난 인스턴스 반환](#준비가-끝난-인스턴스-반환)
-- [종료와 정리 실패](#종료와-정리-실패)
+- 직접 연 자원은 획득 즉시 정리를 등록합니다. 후속 획득이나 초기화가 중간에 실패해도 이미 연 자원은 닫습니다.
+- 빌린 자원은 명시적으로 소유권을 넘겨받지 않으면 닫거나 `using`에 묶지 않습니다.
+- 반환할 자원은 팩토리의 `using`에 묶지 않습니다. 초기화 실패 시 팩토리가 닫고, 준비된 인스턴스를 반환한 뒤에는 인스턴스가 닫습니다.
+- 종료를 시작하면 새 작업을 차단하고 진행 중인 작업이 끝난 뒤 닫습니다. 중복 종료 요청에는 같은 정리 Promise를 반환합니다.
 
-비동기 초기화가 끝난 인스턴스를 반환합니다. 초기화가 실패하거나 인스턴스가 종료되면 직접 획득한 자원만 정리합니다.
+## 작업 완료와 정리 시점
 
-## 준비가 끝난 인스턴스 반환
+- `using`은 `Symbol.dispose`를 호출하고 `await using`은 `Symbol.asyncDispose`의 완료를 기다립니다.
+- `await using file = await open(path, "r")`에서 오른쪽 `await`는 획득을, 왼쪽은 스코프를 떠날 때 정리를 기다립니다. 둘 다 반환식의 작업을 기다려 주지 않습니다.
+- 두 스코프 모두 Promise 반환 시 **`return await`가 필수**입니다. `return await file.readFile("utf8")`에서 `await`를 빼면 읽기와 닫기가 겹칠 수 있습니다.
+- 스트림·지연 이터레이터는 반환 Promise가 끝난 뒤에도 자원을 씁니다. 소비가 끝날 때까지 스코프를 유지하거나 호출자에게 정리 책임을 넘깁니다.
 
-예제를 실행하려면 Node.js가 `FileHandle`, `mkdtempDisposable`과 비동기 정리 심볼을 제공해야 합니다. 런타임이나 변환기는 `await using`을 처리해야 합니다. 타입 선언이나 구문 변환만으로 Node.js API를 추가할 수는 없습니다.
+## 실패가 겹칠 때
 
-`text-log.ts`와 TSDoc의 호출 예제는 같은 디렉터리에 둡니다. 파일을 닫는 것만으로 파일이 삭제되거나 내용이 디스크에 영구 저장되지는 않습니다. 바깥 스코프가 끝날 때 임시 디렉터리를 삭제합니다.
+- 자원은 선언의 역순으로 정리합니다. 본문과 정리가 모두 실패하면 [`SuppressedError`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/SuppressedError)의 `.error`는 정리 오류, `.suppressed`는 본문 오류입니다.
+- 정리가 연이어 실패하면 직전 `SuppressedError`가 다음 오류의 `.suppressed`에 들어갑니다. 두 경로를 끝까지 추적해 보고합니다.
+- 수동 `finally`에서 던지면 앞선 예외가 덮입니다. 두 실패를 따로 수집해 `AggregateError` 등 호출 계약에 맞게 전달합니다.
 
-````ts
-// text-log.ts
-import { open } from "node:fs/promises";
-import type { FileHandle } from "node:fs/promises";
+## 병렬 작업
 
-export interface TextLogOptions {
-  /** 추가 모드로 연 일반 파일입니다. 생략하면 path를 열며, 제공하면 path는 사용하지 않습니다. */
-  file?: FileHandle;
-}
+- `Promise.all`은 첫 거부를 전달해도 나머지 작업을 취소하지 않습니다. 공유 자원을 닫기 전에 모든 작업의 완료를 기다립니다.
+- `const pending = tasks.map(async (task) => task())`처럼 `async`로 감싸 시작 중 동기 예외도 거부로 수집합니다. 그래야 앞서 시작한 작업도 기다릴 수 있습니다.
+- `try`에서 `await Promise.all(pending)`을 실행하고 `finally`에서 `await Promise.allSettled(pending)`으로 모두 끝난 뒤 첫 오류를 전달합니다.
+- 독립적인 정리를 병렬 실행하면 `Promise.allSettled` 결과 중 `rejected` 항목의 `reason`을 모아 전달합니다. 의존 관계가 있으면 순서대로 닫습니다. 예를 들어 쓰기를 마치고 핸들을 닫은 뒤 임시 디렉터리를 삭제합니다.
 
-/**
- * UTF-8 문구를 파일 끝에 기록하고 직접 연 파일의 수명을 관리합니다.
- *
- * @remarks 호출자가 각 쓰기를 순서대로 기다린 뒤 종료해야 합니다.
- *
- * @example 임시 파일에 기록한 뒤 닫기
- * ```ts
- * import { mkdtempDisposable, readFile } from "node:fs/promises";
- * import { tmpdir } from "node:os";
- * import { join } from "node:path";
- *
- * import { TextLog } from "./text-log.ts";
- *
- * await using directory = await mkdtempDisposable(join(tmpdir(), "text-log-"));
- * const path = join(directory.path, "events.log");
- *
- * {
- *   await using log = await TextLog.open(path);
- *
- *   await log.append("ready\n");
- * }
- *
- * const content = await readFile(path, "utf8");
- *
- * console.log(content); // "ready\n"
- * ```
- */
-export class TextLog implements AsyncDisposable {
-  readonly #file: FileHandle;
-  readonly #ownsFile: boolean;
-  #closed = false;
+## 검증
 
-  private constructor(file: FileHandle, ownsFile: boolean) {
-    this.#file = file;
-    this.#ownsFile = ownsFile;
-  }
+- 작업을 지연시켜 완료 전 정리가 없는지 확인합니다. 성공·거부·초기화 실패마다 직접 연 자원은 각각 1회, 빌린 자원은 0회 닫혀야 합니다.
+- 본문과 정리를 동시에 실패시켜 두 오류의 원인과 순서를 확인합니다.
 
-  /**
-   * 파일을 준비하고 일반 파일인지 확인한 뒤 반환합니다.
-   *
-   * @remarks 초기화 실패 시에도 직접 연 파일만 닫습니다. 실패 전에 새로 만든 파일은 제거하지 않습니다.
-   *
-   * @param path - 파일을 주입하지 않았을 때 추가 모드로 열 경로. 파일이 없으면 생성합니다.
-   * @param options - 파일 주입은 {@link TextLogOptions}를 따릅니다.
-   *
-   * @returns 준비가 끝나 쓰기를 시작할 수 있는 로그 인스턴스
-   * @throws 파일 열기·확인 실패 시 거부합니다. 일반 파일이 아니면 TypeError로 거부합니다.
-   * 정리까지 실패하면 원래 오류와 정리 오류를 AggregateError에 보존합니다.
-   */
-  static async open(path: string, { file }: TextLogOptions = {}): Promise<TextLog> {
-    const ownsFile = file === undefined;
-    const handle = file ?? (await open(path, "a"));
-
-    try {
-      const stats = await handle.stat();
-
-      if (!stats.isFile()) {
-        throw new TypeError("일반 파일이 필요합니다.");
-      }
-
-      return new TextLog(handle, ownsFile);
-    } catch (error) {
-      if (ownsFile) {
-        try {
-          await handle.close();
-        } catch (closeError) {
-          throw new AggregateError([error, closeError], "파일 준비와 정리에 실패했습니다.");
-        }
-      }
-
-      throw error;
-    }
-  }
-
-  /**
-   * 파일 끝에 문구를 기록합니다. 줄바꿈은 호출자가 제공합니다.
-   *
-   * @returns 파일 쓰기가 완료되면 이행됩니다.
-   * @throws 종료 후 호출 또는 파일 쓰기 실패 시 거부합니다.
-   */
-  async append(text: string): Promise<void> {
-    if (this.#closed) {
-      throw new Error("이미 종료한 로그입니다.");
-    }
-
-    await this.#file.writeFile(text, "utf8");
-  }
-
-  /** 추가 쓰기를 막고 직접 연 파일을 닫습니다. 주입받은 파일의 종료 책임은 호출자에게 남습니다. */
-  async [Symbol.asyncDispose](): Promise<void> {
-    if (this.#closed) {
-      return;
-    }
-
-    this.#closed = true;
-
-    if (this.#ownsFile) {
-      await this.#file.close();
-    }
-  }
-}
-````
-
-## 종료와 정리 실패
-
-인스턴스는 파일을 닫기 전에 `#closed`를 설정합니다. 파일을 닫지 못하면 정리 Promise가 거부됩니다. 호출자가 다시 정리를 요청해도 닫기를 재시도하지 않습니다.
+[명시적 자원 관리](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-2.html) · [Node.js 파일 핸들](https://nodejs.org/api/fs.html#class-filehandle) · [`Promise.allSettled`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/allSettled)
