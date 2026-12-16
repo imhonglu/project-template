@@ -1,4 +1,4 @@
-// 숨김 파일과 로컬 스킬 원본을 포함해 철자를 검사합니다.
+// 숨김 파일도 검사하되 .agents/skills/와 .claude/skills/는 제외합니다.
 //
 // 참고: https://cspell.org/docs/Configuration/properties
 {
